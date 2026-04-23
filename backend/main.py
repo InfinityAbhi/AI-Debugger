@@ -125,7 +125,7 @@ async def debug_code(request: DebugRequest):
     prompt = build_prompt(request.code, request.language, request.mode)
 
     try:
-        model = genai.GenerativeModel("gemini-1.5-flash")
+        model = genai.GenerativeModel("gemini-2.5-flash")
         response = model.generate_content(prompt)
         return parse_response(response.text)
     except Exception as e:
