@@ -67,7 +67,7 @@ export default function ResultPanel({
     return (
       <motion.div className="result-content result-error" {...anim}>
         <div className="error-box">
-          <span className="error-icon">&#x26A0;</span>
+          <span className="error-icon">!</span>
           <h3>Error</h3>
           <p>{error}</p>
         </div>
@@ -79,7 +79,7 @@ export default function ResultPanel({
     return (
       <motion.div className="result-content result-empty" {...anim}>
         <div className="empty-state">
-          <div className="empty-icon">&#x1F50D;</div>
+          <div className="empty-icon">&lt;/&gt;</div>
           <h3>No results yet</h3>
           <p>Paste your code on the left and hit Debug to get AI-powered analysis.</p>
         </div>
@@ -94,19 +94,19 @@ export default function ResultPanel({
           className={`result-tab ${activeTab === "explanation" ? "active" : ""}`}
           onClick={() => setActiveTab("explanation")}
         >
-          <span>&#x1F4CB;</span> Explanation
+          Explanation
         </button>
         <button
           className={`result-tab ${activeTab === "code" ? "active" : ""}`}
           onClick={() => setActiveTab("code")}
         >
-          <span>&#x2705;</span> Fixed Code
+          Fixed Code
         </button>
         <button
           className={`result-tab ${activeTab === "suggestions" ? "active" : ""}`}
           onClick={() => setActiveTab("suggestions")}
         >
-          <span>&#x1F4A1;</span> Suggestions
+          Suggestions
           <span className="tab-badge">{result.suggestions.length}</span>
         </button>
       </div>

@@ -5,34 +5,34 @@ import ParticleBackground from "../components/ParticleBackground";
 
 const features = [
   {
-    icon: "&#x26A1;",
+    icon: "//",
     title: "Instant Analysis",
     desc: "Paste your code and get AI-powered bug detection in seconds. No setup, no config.",
   },
   {
-    icon: "&#x1F310;",
+    icon: "{ }",
     title: "8+ Languages",
-    desc: "Python, JavaScript, TypeScript, Java, C++, C, Go, Rust — all supported out of the box.",
+    desc: "Python, JavaScript, TypeScript, Java, C++, C, Go, Rust -- all supported out of the box.",
   },
   {
-    icon: "&#x1F9E0;",
+    icon: ">>",
     title: "Smart Fixes",
     desc: "Get corrected code with clear explanations of what went wrong and why.",
   },
   {
-    icon: "&#x1F525;",
+    icon: "##",
     title: "Brutal Mode",
     desc: "Enable savage code roasts. Your code gets fixed AND roasted. Not for the faint-hearted.",
   },
   {
-    icon: "&#x1F3AF;",
+    icon: "?>",
     title: "Interview Mode",
-    desc: "Get feedback as if from a FAANG interviewer. Know exactly how your code would score.",
+    desc: "Get feedback as if from a top-tier interviewer. Know exactly how your code would score.",
   },
   {
-    icon: "&#x1F680;",
+    icon: "AI",
     title: "Gemini Powered",
-    desc: "Built on Google's Gemini 2.5 Flash — fast, accurate, and cutting-edge AI.",
+    desc: "Built on Google's Gemini 2.5 Flash -- fast, accurate, and cutting-edge AI.",
   },
 ];
 
@@ -87,7 +87,7 @@ export default function LandingPage() {
           </h1>
           <p className="hero-subtitle">
             Paste your buggy code. Get instant explanations, fixes, and
-            suggestions — powered by Google's most advanced AI.
+            suggestions -- powered by Google's most advanced AI.
           </p>
           <div className="hero-actions">
             <motion.button
@@ -167,10 +167,7 @@ export default function LandingPage() {
               custom={i}
               whileHover={{ y: -6, transition: { duration: 0.2 } }}
             >
-              <span
-                className="feature-icon"
-                dangerouslySetInnerHTML={{ __html: f.icon }}
-              />
+              <span className="feature-icon">{f.icon}</span>
               <h3>{f.title}</h3>
               <p>{f.desc}</p>
             </motion.div>
@@ -255,7 +252,7 @@ export default function LandingPage() {
       <footer className="footer">
         <div className="footer-content">
           <p>
-            Built with React, FastAPI & Gemini AI &mdash;{" "}
+            Built with React, FastAPI &amp; Gemini AI &mdash;{" "}
             <a
               href="https://github.com/InfinityAbhi/AI-Debugger"
               target="_blank"

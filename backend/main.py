@@ -1,37 +1,89 @@
 import os
-from fastapi import FastAPI, HTTPException
+import time
+from collections import defaultdict
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, field_validator
 from dotenv import load_dotenv
 import google.generativeai as genai
 
 load_dotenv()
 
-app = FastAPI(title="AI Debugger API")
+ALLOWED_ORIGINS = os.getenv(
+    "ALLOWED_ORIGINS", "http://localhost:5173"
+).split(",")
+
+MAX_CODE_LENGTH = 10_000
+RATE_LIMIT_REQUESTS = 10
+RATE_LIMIT_WINDOW = 60  # seconds
+
+app = FastAPI(title="AI Debugger API", docs_url=None, redoc_url=None)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
 
 api_key = os.getenv("GEMINI_API_KEY")
 if api_key:
     genai.configure(api_key=api_key)
 
+# Simple in-memory rate limiter
+rate_limit_store: dict[str, list[float]] = defaultdict(list)
+
+ALLOWED_LANGUAGES = {"python", "javascript", "typescript", "java", "cpp", "c", "go", "rust"}
+ALLOWED_MODES = {"normal", "brutal", "interview"}
+
 
 class DebugRequest(BaseModel):
     code: str
     language: str = "python"
-    mode: str = "normal"  # "normal", "brutal", "interview"
+    mode: str = "normal"
+
+    @field_validator("code")
+    @classmethod
+    def code_not_empty(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("Code cannot be empty")
+        if len(v) > MAX_CODE_LENGTH:
+            raise ValueError(f"Code exceeds maximum length of {MAX_CODE_LENGTH} characters")
+        return v
+
+    @field_validator("language")
+    @classmethod
+    def valid_language(cls, v: str) -> str:
+        if v not in ALLOWED_LANGUAGES:
+            raise ValueError(f"Unsupported language: {v}")
+        return v
+
+    @field_validator("mode")
+    @classmethod
+    def valid_mode(cls, v: str) -> str:
+        if v not in ALLOWED_MODES:
+            raise ValueError(f"Unsupported mode: {v}")
+        return v
 
 
 class DebugResponse(BaseModel):
     explanation: str
     fixed_code: str
     suggestions: list[str]
+
+
+def check_rate_limit(client_ip: str) -> None:
+    now = time.time()
+    timestamps = rate_limit_store[client_ip]
+    rate_limit_store[client_ip] = [t for t in timestamps if now - t < RATE_LIMIT_WINDOW]
+    if len(rate_limit_store[client_ip]) >= RATE_LIMIT_REQUESTS:
+        raise HTTPException(
+            status_code=429,
+            detail=f"Rate limit exceeded. Max {RATE_LIMIT_REQUESTS} requests per {RATE_LIMIT_WINDOW}s.",
+        )
+    rate_limit_store[client_ip].append(now)
 
 
 def build_prompt(code: str, language: str, mode: str) -> str:
@@ -78,7 +130,7 @@ Frame feedback as interview-style: "A strong candidate would have..." or "This s
 def parse_response(text: str) -> DebugResponse:
     explanation = ""
     fixed_code = ""
-    suggestions = []
+    suggestions: list[str] = []
 
     sections = text.split("## ")
     for section in sections:
@@ -86,7 +138,7 @@ def parse_response(text: str) -> DebugResponse:
             explanation = section.replace("Explanation", "", 1).strip()
         elif section.startswith("Fixed Code"):
             lines = section.split("\n")
-            code_lines = []
+            code_lines: list[str] = []
             in_code = False
             for line in lines:
                 if line.startswith("```") and not in_code:
@@ -114,13 +166,13 @@ def parse_response(text: str) -> DebugResponse:
     )
 
 
-@app.post("/debug", response_model=DebugResponse)
-async def debug_code(request: DebugRequest):
+@app.post("/api/debug", response_model=DebugResponse)
+async def debug_code(request: DebugRequest, raw_request: Request):
     if not api_key:
         raise HTTPException(status_code=500, detail="GEMINI_API_KEY not configured")
 
-    if not request.code.strip():
-        raise HTTPException(status_code=400, detail="Code cannot be empty")
+    client_ip = raw_request.client.host if raw_request.client else "unknown"
+    check_rate_limit(client_ip)
 
     prompt = build_prompt(request.code, request.language, request.mode)
 
@@ -129,9 +181,9 @@ async def debug_code(request: DebugRequest):
         response = model.generate_content(prompt)
         return parse_response(response.text)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Gemini API error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"AI service error: {str(e)}")
 
 
-@app.get("/health")
+@app.get("/api/health")
 async def health():
     return {"status": "ok", "api_configured": bool(api_key)}

@@ -444,8 +444,18 @@ body {
 }
 
 .feature-icon {
-  font-size: 1.8rem;
-  display: block;
+  font-size: 1.1rem;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: var(--gradient-subtle);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  border-radius: var(--radius-md);
+  color: var(--accent-light);
   margin-bottom: 0.8rem;
 }
 

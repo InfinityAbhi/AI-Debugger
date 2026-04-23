@@ -22,10 +22,12 @@ const languages = [
 ];
 
 const modes = [
-  { value: "normal", label: "Normal", icon: "&#x1F9EA;" },
-  { value: "brutal", label: "Brutal", icon: "&#x1F480;" },
-  { value: "interview", label: "Interview", icon: "&#x1F454;" },
+  { value: "normal", label: "Normal" },
+  { value: "brutal", label: "Brutal" },
+  { value: "interview", label: "Interview" },
 ];
+
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 export default function DebuggerPage() {
   const [code, setCode] = useState("");
@@ -42,7 +44,7 @@ export default function DebuggerPage() {
     setResult(null);
 
     try {
-      const res = await fetch("http://localhost:8000/debug", {
+      const res = await fetch(`${API_URL}/api/debug`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code, language, mode }),
@@ -91,7 +93,6 @@ export default function DebuggerPage() {
                 className={`mode-pill ${mode === m.value ? "active" : ""} mode-${m.value}`}
                 onClick={() => setMode(m.value)}
               >
-                <span dangerouslySetInnerHTML={{ __html: m.icon }} />
                 {m.label}
               </button>
             ))}
@@ -112,7 +113,7 @@ export default function DebuggerPage() {
               </>
             ) : (
               <>
-                <span className="btn-icon">&#x1F41B;</span> Debug
+                Debug
               </>
             )}
           </motion.button>

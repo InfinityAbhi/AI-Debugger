@@ -19,7 +19,7 @@ export default function Navbar() {
         role="button"
         tabIndex={0}
       >
-        <span className="nav-logo-icon">&#x1F41B;</span>
+        <span className="nav-logo-icon">&lt;/&gt;</span>
         <span className="nav-logo-text">AI Debugger</span>
       </div>
 
